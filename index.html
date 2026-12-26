@@ -143,6 +143,15 @@
     <button class="rain-btn" onclick="addRainfall('casino')" style="margin-top:8px;width:100%;padding:10px;border:none;border-radius:10px;color:white;">+ Add Casino Rainfall</button>
   </div>
 
+  
+  <div class="card" style="margin-top:8px;">
+    <div style="display:flex; gap:8px;">
+      <button onclick="exportData()" style="flex:1; background:#2d5a27; color:white; border:none; padding:12px; border-radius:10px; font-size:0.95rem;">Export Data</button>
+      <button onclick="document.getElementById('importFile').click()" style="flex:1; background:#555; color:white; border:none; padding:12px; border-radius:10px; font-size:0.95rem;">Import Data</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+
   <div id="paddockList"></div>
 
 <script>
@@ -548,6 +557,47 @@ document.getElementById('mapContainer').addEventListener('click', (e) => {
   const y = ((e.clientY - rect.top) / rect.height) * 100;
   placePhotoOnMap(x, y);
 });
+
+
+function exportData() {
+  const data = {
+    paddocks: paddocks,
+    farmRain: typeof farmRain !== 'undefined' ? farmRain : [],
+    casinoRain: typeof casinoRain !== 'undefined' ? casinoRain : [],
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'watt-grazing-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  alert('Data exported. Save the file and import it on your other device.');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.paddocks && Array.isArray(data.paddocks)) {
+        paddocks = data.paddocks;
+        if (data.farmRain) farmRain = data.farmRain;
+        if (data.casinoRain) casinoRain = data.casinoRain;
+        save();
+        alert('Data imported successfully!');
+      } else {
+        alert('Invalid file format.');
+      }
+    } catch(err) {
+      alert('Could not read the file. Make sure it is a valid export.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
 
 window.addEventListener('load', load);
 </script>
