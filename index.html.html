@@ -477,7 +477,7 @@ function renderPaddockZones() {
     const zone = document.createElement('div');
     zone.className = 'paddock-zone';
     // Size the zone roughly (adjust as needed)
-    const size = 12; // percent width/height
+    const size = 18; // larger clickable area
     zone.style.left = (pos.x - size/2) + '%';
     zone.style.top = (pos.y - size/2) + '%';
     zone.style.width = size + '%';
@@ -492,19 +492,26 @@ function renderPaddockZones() {
 }
 
 function showPaddock(id) {
-  // Highlight the card
   document.querySelectorAll('.paddock').forEach(el => el.style.outline = '');
   const cards = document.querySelectorAll('.paddock');
-  // Find by name or scroll to it
-  const target = Array.from(cards).find(c => c.textContent.includes('Paddock ' + id));
-  if (target) {
-    target.style.outline = '3px solid #2d5a27';
-    target.scrollIntoView({behavior: 'smooth', block: 'center'});
-    // Also highlight zone
-    document.querySelectorAll('.paddock-zone').forEach(z => z.classList.remove('active'));
-    const zones = document.querySelectorAll('.paddock-zone');
-    if (zones[id-1]) zones[id-1].classList.add('active');
+  let target = null;
+  for (const c of cards) {
+    if (c.textContent.includes('Paddock ' + id + ' ') || c.textContent.includes('Paddock ' + id + '\n') || c.innerText.startsWith('Paddock ' + id)) {
+      target = c;
+      break;
+    }
   }
+  if (!target) {
+    // fallback search
+    target = Array.from(cards).find(c => c.innerText.includes('Paddock ' + id));
+  }
+  if (target) {
+    target.style.outline = '4px solid #ef6c00';
+    target.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  document.querySelectorAll('.paddock-zone').forEach(z => z.classList.remove('active'));
+  const zones = document.querySelectorAll('.paddock-zone');
+  if (zones[id-1]) zones[id-1].classList.add('active');
 }
 
 function updateCowMarker() {
@@ -665,6 +672,27 @@ function importData(event) {
   reader.readAsText(file);
   event.target.value = '';
 }
+
+
+document.getElementById('mapContainer').addEventListener('click', function(e) {
+  if (placingPhoto) return; // let photo placement take priority
+  const rect = this.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 100;
+  const y = ((e.clientY - rect.top) / rect.height) * 100;
+  // Find nearest paddock
+  let bestId = null;
+  let bestDist = 999;
+  for (const [id, pos] of Object.entries(paddockPositions)) {
+    const d = Math.hypot(pos.x - x, pos.y - y);
+    if (d < bestDist) {
+      bestDist = d;
+      bestId = parseInt(id);
+    }
+  }
+  if (bestId && bestDist < 15) {
+    showPaddock(bestId);
+  }
+});
 
 window.addEventListener('load', load);
 </script>
