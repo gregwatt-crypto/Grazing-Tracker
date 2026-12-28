@@ -140,6 +140,16 @@
     border-radius: 10px;
     pointer-events: none;
   }
+
+  .paddock-zone.grazing-now {
+    background: rgba(239, 108, 0, 0.35) !important;
+    border: 3px solid #ef6c00 !important;
+    box-shadow: 0 0 8px rgba(239, 108, 0, 0.6);
+  }
+  .paddock-zone.grazing-now .label {
+    background: #ef6c00;
+    color: white;
+  }
 </style>
 </head>
 <body>
@@ -192,21 +202,21 @@
 const STORAGE_KEY = 'watt_grazing_v6';
 
 const paddockPositions = {
-  1:  { x: 30, y: 46 },
-  2:  { x: 36, y: 32 },
-  3:  { x: 32, y: 49 },
-  4:  { x: 46, y: 39 },
-  5:  { x: 38, y: 54 },
-  6:  { x: 53, y: 44 },
-  7:  { x: 49, y: 27 },
-  8:  { x: 49, y: 17 },
-  9:  { x: 56, y: 56 },
-  10: { x: 63, y: 64 },
-  11: { x: 71, y: 74 },
-  12: { x: 49, y: 70 },
-  13: { x: 43, y: 63 },
-  14: { x: 38, y: 72 },
-  15: { x: 43, y: 84 }
+  1:  { x: 28, y: 42 },
+  2:  { x: 34, y: 30 },
+  3:  { x: 30, y: 46 },
+  4:  { x: 44, y: 37 },
+  5:  { x: 36, y: 51 },
+  6:  { x: 51, y: 42 },
+  7:  { x: 47, y: 25 },
+  8:  { x: 47, y: 15 },
+  9:  { x: 54, y: 53 },
+  10: { x: 61, y: 61 },
+  11: { x: 69, y: 71 },
+  12: { x: 47, y: 67 },
+  13: { x: 41, y: 60 },
+  14: { x: 36, y: 69 },
+  15: { x: 41, y: 81 }
 };
 
 let paddocks = [];
@@ -487,6 +497,8 @@ function renderPaddockZones() {
     const pos = paddockPositions[id];
     const zone = document.createElement('div');
     zone.className = 'paddock-zone';
+    const grazing = paddocks.find(p => p.isGrazing);
+    if (grazing && grazing.id == id) zone.classList.add('grazing-now');
     // Size the zone roughly (adjust as needed)
     const size = 22;
     zone.style.left = (pos.x - size/2) + '%';
