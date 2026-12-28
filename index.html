@@ -519,7 +519,7 @@ function renderPaddockZones() {
     const grazing = paddocks.find(p => p.isGrazing);
     if (grazing && grazing.id == id) zone.classList.add('grazing-now');
     // Size the zone roughly (adjust as needed)
-    const size = 22;
+    const size = 16;
     zone.style.left = (pos.x - size/2) + '%';
     zone.style.top = (pos.y - size/2) + '%';
     zone.style.width = size + '%';
